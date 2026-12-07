@@ -36,6 +36,9 @@ class Plugin implements PluginInterface
     /** RSSOK！平台站点地址 */
     public const SITE_URL = 'https://rss.xxmd.com';
 
+    /** 项目仓库地址（设置页教程与 GitHub 入口） */
+    public const GITHUB_URL = 'https://github.com/codesbuff/rssok-typecho';
+
     /** RSSOK 收藏夹 Feed 地址模板（%s 为用户名） */
     public const FEED_TEMPLATE = self::SITE_URL . '/favorites/%s/feed.xml';
 
@@ -107,8 +110,11 @@ class Plugin implements PluginInterface
         echo '<div class="rssok-setup-guide" style="margin:0 0 18px;padding:14px 16px;border:1px solid var(--line,#0f172a1a);border-radius:12px;background:var(--surface,#00000008);line-height:1.8;color:var(--text-dim,#1f1f21b3);font-size:14px;">';
         echo '<p style="margin:0 0 8px;">只需填写您在 RSSOK！平台的<b>用户名</b>（注意是用户名不是昵称），'
             . '可在<a href="' . $esc(self::SITE_URL . '/user') . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">个人中心</a>查看用户名。</p>';
-        echo '<p style="margin:0 0 8px;color:var(--text-faint,#1f1f2180);font-size:13px;">记得公开'
+        echo '<p style="margin:0 0 8px;color:var(--text-faint,#1f1f2180);font-size:13px;">'
+            . '<a href="' . $esc(self::GITHUB_URL) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">GitHub</a>丨'
+            . '记得公开'
             . '<a href="' . $esc(self::SITE_URL . '/favorites') . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">收藏夹</a>丨'
+            . '<a href="' . $esc(self::GITHUB_URL) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">查看详细教程</a>丨'
             . '<a href="' . $esc(self::SITE_URL . '/user?tab=profile') . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">设置用户名</a>丨'
             . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">查看前台</a></p>';
 
