@@ -59,7 +59,13 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
 
     <ul class="article-list">
         <?php foreach (($feed['articles'] ?? []) as $ai => $article): ?>
-        <?php $articleLink = \TypechoPlugin\rssok\Action::safeUrl((string) ($article['link'] ?? '')); ?>
+        <?php
+        // 标题优先直达 RSSOK go 跳转页，旧数据没有 go-url 时回退到摘要页
+        $articleLink = \TypechoPlugin\rssok\Action::safeUrl((string) ($article['go_url'] ?? ''));
+        if ($articleLink === '') {
+            $articleLink = \TypechoPlugin\rssok\Action::safeUrl((string) ($article['link'] ?? ''));
+        }
+        ?>
         <li class="article-item">
             <span class="a-index"><?= (int) $ai + 1 ?></span>
             <?php if ($articleLink !== ''): ?>

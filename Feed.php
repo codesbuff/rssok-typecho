@@ -25,6 +25,9 @@ final class Feed
     private const NS_RSSOK = 'urn:rssok:favorites:1';
     private const NS_MEDIA = 'http://search.yahoo.com/mrss/';
 
+    /** 缓存结构版本：新增字段时递增，旧缓存会自动失效重抓 */
+    private const CACHE_SCHEMA = 2;
+
     /** 同一请求内解析过的域名，避免重复 DNS 查询 */
     private static array $hostCache = [];
 
@@ -108,6 +111,7 @@ final class Feed
             || !isset($cached['meta'], $cached['categories'])
             || !is_array($cached['meta'])
             || !is_array($cached['categories'])
+            || (int) ($cached['_schema'] ?? 0) !== self::CACHE_SCHEMA
         ) {
             return null;
         }
@@ -140,6 +144,7 @@ final class Feed
     {
         $data['_empty'] = empty($data['categories']);
         $data['_time'] = time();
+        $data['_schema'] = self::CACHE_SCHEMA;
 
         $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -536,6 +541,7 @@ final class Feed
             }
 
             $cover = trim((string) $ix->cover);
+            $goUrl = trim((string) $ix->{'go-url'});
 
             $thumb = '';
             $media = $item->children(self::NS_MEDIA);
@@ -548,6 +554,7 @@ final class Feed
             $feeds[$feedId]['articles'][] = [
                 'title' => self::decode((string) $item->title),
                 'link' => trim((string) $item->link),
+                'go_url' => $goUrl,
                 'guid' => trim((string) $item->guid),
                 'description' => self::decode((string) $item->description),
                 'time' => $pubDate,
