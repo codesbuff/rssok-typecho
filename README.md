@@ -39,7 +39,7 @@
 
 ### 方式一：上传目录（推荐）
 
-1. 下载 [Releases](https://github.com/codesbuff/rssok-typecho/releases) 里的 `RSSOK-Typecho-1.2.2.zip`，或点击仓库 **Code → Download ZIP**。
+1. 下载 [Releases](https://github.com/codesbuff/rssok-typecho/releases) 里的 `RSSOK-Typecho-1.2.3.zip`，或点击仓库 **Code → Download ZIP**。
 2. 解压后，把整个 `rssok` 文件夹上传到 Typecho 的 `usr/plugins/` 目录。
 3. 确认目录结构是 `usr/plugins/rssok/Plugin.php`，不要多套一层 `rssok/rssok/`。
 4. 给缓存目录写权限（Linux 示例，用户名按主机实际情况替换）：
@@ -215,9 +215,14 @@ php -l views/card.php
 
 ## 更新日志
 
+### 1.2.3
+
+- 卡片标题直接跳转 RSSOK `go` 地址，不再进入摘要页。
+- 首屏与“加载更多”使用同一套 `go_url` 逻辑。
+- Feed 解析新增 `rssok:go-url`；缓存结构版本升级，旧缓存自动失效。
+
 ### 1.2.2
 
-- 卡片标题优先跳转 RSSOK `go` 地址，旧数据缺少 `rssok:go-url` 时回退摘要页。
 - 重定向抓取改为逐跳校验，堵住“公网 URL 302 到内网”的 SSRF 绕过。
 - 缓存目录不可写时仍可正常回源出页面，不再整页空白。
 - 缓存结构校验更严格，损坏 JSON 不会把前台打成 500。
