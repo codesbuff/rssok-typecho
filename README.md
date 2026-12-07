@@ -1,5 +1,10 @@
 # RSS 聚合阅读器（Typecho 插件）
 
+[![Typecho](https://img.shields.io/badge/Typecho-1.3.0%2B-21759b.svg)](https://github.com/typecho/typecho)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4.svg)](https://www.php.net/)
+[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
+
+
 把 RSSOK！平台的公开收藏夹变成一个独立、响应式的聚合阅读页。填写平台用户名即可使用，不依赖主题、不新建数据表，SQLite 与 MySQL 站点都能直接运行。
 
 > 本文是完整教程，配图全部保存在仓库内，不需要跳转第三方页面。
@@ -63,10 +68,10 @@ git clone https://github.com/codesbuff/rssok-typecho.git rssok
 
 ### 1. 在 RSSOK！平台准备用户名
 
-1. 登录 `https://rss.xxmd.com`。
-2. 打开个人中心：`https://rss.xxmd.com/user?tab=profile`。
-3. 设置**用户名**：只能使用英文字母或数字，1–32 位；平台限制 180 天只能修改一次。
-4. 打开收藏夹：`https://rss.xxmd.com/favorites`，把收藏夹设为**公开**。
+1. 登录 `[https://rss.xxmd.com](https://rss.xxmd.com/user)`。
+2. 打开个人中心：`[https://rss.xxmd.com/user?tab=profile](https://rss.xxmd.com/user?tab=profile)`。
+3. 设置**用户名**：只能使用英文字母或数字，5–16 位；平台限制 180 天只能修改一次。
+4. 打开收藏夹：`[https://rss.xxmd.com/favorites](https://rss.xxmd.com/favorites)`，把收藏夹设为**公开**。
 5. 收藏几个常看的网站，插件会按平台里的分类展示。
 
 注意：要填的是**用户名**，不是昵称、邮箱或显示名称。收藏夹不公开时，插件只能读到空内容。
