@@ -21,6 +21,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  * @package RSS聚合阅读器
  * @author 飞鱼
  * @version 1.2.2
+ * @license GPL-2.0-or-later
  * @since 1.3.0
  * @link https://rss.xxmd.com
  */
