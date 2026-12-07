@@ -1,0 +1,13 @@
+# 运行时缓存，只保留目录占位与访问保护文件
+cache/*
+!cache/.gitkeep
+!cache/.htaccess
+!cache/index.html
+
+# 系统 / 编辑器杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.idea/
+.vscode/

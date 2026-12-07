@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">在 RSSOK 平台准备用户名与公开收藏夹</title>
+  <desc id="desc">左侧在个人中心设置用户名，右侧把收藏夹设为公开，然后把用户名填入 Typecho 插件。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f9fe"/>
+      <stop offset="1" stop-color="#eef2f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#1f2d46" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e03a30"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="620" fill="url(#bg)"/>
+  <circle cx="1110" cy="80" r="150" fill="#e03a30" opacity="0.05"/>
+  <circle cx="80" cy="560" r="170" fill="#2f80ed" opacity="0.05"/>
+
+  <text x="60" y="66" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="28" font-weight="700" fill="#16233a">在 RSSOK！平台准备用户名</text>
+  <text x="60" y="98" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="16" fill="#667085">用户名不是昵称；收藏夹必须公开，插件才能读到内容。</text>
+
+  <!-- Left card -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="128" width="500" height="404" rx="22" fill="#ffffff" stroke="#e6ebf2"/>
+  </g>
+  <rect x="60" y="128" width="500" height="54" rx="22" fill="#f8fafc"/>
+  <rect x="60" y="160" width="500" height="22" fill="#f8fafc"/>
+  <circle cx="86" cy="155" r="5" fill="#fca5a5"/>
+  <circle cx="103" cy="155" r="5" fill="#fcd34d"/>
+  <circle cx="120" cy="155" r="5" fill="#86efac"/>
+  <text x="144" y="160" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#64748b">rss.xxmd.com/user?tab=profile</text>
+
+  <circle cx="118" cy="232" r="26" fill="#eef2ff"/>
+  <text x="118" y="239" text-anchor="middle" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#4f46e5">U</text>
+  <text x="158" y="228" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="600" fill="#1f2937">个人中心 · 资料设置</text>
+  <text x="158" y="250" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="13" fill="#94a3b8">这里能看到自己的用户名</text>
+
+  <text x="90" y="302" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600" fill="#344054">用户名</text>
+  <rect x="90" y="316" width="304" height="50" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="108" y="347" font-family="ui-monospace, Consolas, monospace" font-size="18" fill="#111827">yourname</text>
+  <rect x="90" y="380" width="304" height="34" rx="8" fill="#fff7ed"/>
+  <text x="104" y="402" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="13" fill="#b45309">仅字母 / 数字，180 天可修改一次</text>
+
+  <rect x="90" y="438" width="304" height="46" rx="10" fill="#e03a30"/>
+  <text x="242" y="467" text-anchor="middle" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600" fill="#ffffff">保存资料</text>
+
+  <!-- Arrow -->
+  <path d="M 574 330 C 596 330, 602 330, 624 330" fill="none" stroke="#e03a30" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow)"/>
+  <text x="599" y="312" text-anchor="middle" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="12" fill="#e03a30">填到插件</text>
+
+  <!-- Right card -->
+  <g filter="url(#shadow)">
+    <rect x="640" y="128" width="500" height="404" rx="22" fill="#ffffff" stroke="#e6ebf2"/>
+  </g>
+  <rect x="640" y="128" width="500" height="54" rx="22" fill="#f8fafc"/>
+  <rect x="640" y="160" width="500" height="22" fill="#f8fafc"/>
+  <circle cx="666" cy="155" r="5" fill="#fca5a5"/>
+  <circle cx="683" cy="155" r="5" fill="#fcd34d"/>
+  <circle cx="700" cy="155" r="5" fill="#86efac"/>
+  <text x="724" y="160" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#64748b">rss.xxmd.com/favorites</text>
+
+  <text x="670" y="228" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="16" font-weight="600" fill="#1f2937">收藏夹 · 公开设置</text>
+  <text x="670" y="250" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="13" fill="#94a3b8">未公开时，插件只能看到空页面</text>
+
+  <rect x="670" y="282" width="440" height="66" rx="12" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="690" y="311" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600" fill="#166534">公开我的收藏夹</text>
+  <text x="690" y="332" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="12" fill="#4d7c5f">任何人都可以通过 Feed 读取</text>
+  <rect x="1032" y="295" width="58" height="32" rx="16" fill="#22c55e"/>
+  <circle cx="1074" cy="311" r="13" fill="#ffffff"/>
+
+  <text x="670" y="386" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="13" fill="#94a3b8">收藏一些你常看的网站，插件会按分类展示</text>
+  <g font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="12" fill="#475569">
+    <rect x="670" y="404" width="132" height="38" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="686" y="428">设计周刊</text>
+    <rect x="816" y="404" width="132" height="38" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="832" y="428">前端日报</text>
+    <rect x="962" y="404" width="148" height="38" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="978" y="428">摄影笔记</text>
+    <rect x="670" y="454" width="132" height="38" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="686" y="478">字体观察</text>
+    <rect x="816" y="454" width="132" height="38" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="832" y="478">CSS 实验室</text>
+    <rect x="962" y="454" width="148" height="38" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="978" y="478">城市影像</text>
+  </g>
+
+  <text x="600" y="582" text-anchor="middle" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="14" fill="#667085">完成后，回到 Typecho 后台，把 <tspan font-family="ui-monospace, Consolas, monospace" fill="#e03a30">yourname</tspan> 填入插件设置即可。</text>
+</svg>
