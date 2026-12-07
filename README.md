@@ -192,7 +192,8 @@ rssok/
 ├── logo.png
 ├── favicon.ico
 ├── README.md
-└── LICENSE
+├── LICENSE
+└── NOTICE
 ```
 
 ## 开发说明
@@ -233,7 +234,7 @@ php -l views/card.php
 
 ## 许可
 
-GPL-2.0-or-later，见 [LICENSE](LICENSE)。可自由使用、修改与分发；分发修改版时需保留版权声明，并按 GPL 兼容方式开放对应源码。
+GPL-2.0-or-later，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。可自由使用、修改与分发；分发修改版时需保留版权声明，并按 GPL 兼容方式开放对应源码。
 
 ---
 
