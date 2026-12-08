@@ -40,7 +40,7 @@
 
 ### 方式一：上传目录（推荐）
 
-1. 下载 [Releases](https://github.com/codesbuff/rssok-typecho/releases) 里的 `RSSOK-Typecho-1.2.4.zip`，或点击仓库 **Code → Download ZIP**。
+1. 下载 [Releases](https://github.com/codesbuff/rssok-typecho/releases) 里的 `RSSOK-Typecho-1.2.5.zip`，或点击仓库 **Code → Download ZIP**。
 2. 解压后，把整个 `rssok` 文件夹上传到 Typecho 的 `usr/plugins/` 目录。
 3. 确认目录结构是 `usr/plugins/rssok/Plugin.php`，不要多套一层 `rssok/rssok/`。
 4. 给缓存目录写权限（Linux 示例，用户名按主机实际情况替换）：
@@ -231,6 +231,12 @@ php -l views/card.php
 ```
 
 ## 更新日志
+
+### 1.2.5
+
+- 顶栏日间/夜间切换左侧新增 GitHub 仓库图标入口，新窗口打开并带 `noopener noreferrer nofollow`。
+- 页脚增加 RSSOK！技术支持链接，指向 `https://rss.xxmd.com/`，同样带外链安全属性。
+- 页脚技术支持链接补充细下划线与悬停色，保持原页脚轻量风格。
 
 ### 1.2.4
 

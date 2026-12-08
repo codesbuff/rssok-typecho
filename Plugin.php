@@ -20,7 +20,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  *
  * @package RSS聚合阅读器
  * @author 飞鱼
- * @version 1.2.4
+ * @version 1.2.5
  * @license GPL-2.0-or-later
  * @since 1.3.0
  * @link https://rss.xxmd.com
@@ -28,7 +28,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
 class Plugin implements PluginInterface
 {
     /** 插件版本（静态资源兜底版本号同步使用） */
-    public const VERSION = '1.2.4';
+    public const VERSION = '1.2.5';
 
     /** 路由名（与插件目录名一致） */
     public const ROUTE_NAME = 'rssok';

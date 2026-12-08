@@ -229,7 +229,8 @@ a { color: inherit; }
 
 .topbar-tool-link:hover { color: var(--text); }
 
-.theme-toggle {
+.theme-toggle,
+.topbar-icon-btn {
     background: var(--surface);
     width: 32px; height: 32px;
     color: var(--text-dim);
@@ -244,7 +245,12 @@ a { color: inherit; }
     display: grid;
 }
 
-.theme-toggle:hover { color: var(--text); background: var(--line-strong); }
+.topbar-icon-btn {
+    text-decoration: none;
+}
+
+.theme-toggle:hover,
+.topbar-icon-btn:hover { color: var(--text); background: var(--line-strong); }
 .theme-toggle .i-sun, .theme-toggle .i-moon { grid-area: 1 / 1; }
 [data-mode=dark] .theme-toggle .i-sun,
 [data-mode=light] .theme-toggle .i-moon { display: none; }
@@ -639,6 +645,18 @@ main {
 
 .footer p { color: var(--text-faint); margin: 0 0 6px; font-size: 13px; line-height: 1.9; }
 
+.footer .disclaimer a {
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    transition: color .15s, border-color .15s;
+}
+
+.footer .disclaimer a:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
 /* ---------- 动画 ---------- */
 @keyframes dot-bounce {
     0%, 60%, 100% { opacity: .28; transform: translateY(0); }
@@ -684,6 +702,7 @@ main {
     .category-title { padding: 10px 4px 8px; font-size: 16px; }
     .load-more-btn { justify-content: center; width: 100%; }
     .topbar-inner { gap: 8px; padding: 10px; }
+    .topbar-tools { gap: 10px; }
     .brand-ver { display: none; }
     .brand-ico-wrap, .brand-ico, .brand-ico-fallback { flex-basis: 34px; width: 34px; height: 34px; }
     .brand-name { font-size: 18px; }
