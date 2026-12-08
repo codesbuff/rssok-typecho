@@ -13,6 +13,7 @@
 ## 功能
 
 - 读取 RSSOK！公开收藏夹 Feed，按分类生成卡片墙。
+- 新增“最新文章”页：按发布时间倒序、分类筛选、每页 10 篇、服务端分页；只展示收藏夹 Feed 内的文章，不抓取源站全部归档。
 - 桌面三栏、平板两栏、手机单栏，自动适配。
 - 日间 / 夜间模式，记住上次选择。
 - 每个分类独立“加载更多”，AJAX 增量渲染，不整页刷新。
@@ -39,7 +40,7 @@
 
 ### 方式一：上传目录（推荐）
 
-1. 下载 [Releases](https://github.com/codesbuff/rssok-typecho/releases) 里的 `RSSOK-Typecho-1.2.3.zip`，或点击仓库 **Code → Download ZIP**。
+1. 下载 [Releases](https://github.com/codesbuff/rssok-typecho/releases) 里的 `RSSOK-Typecho-1.2.4.zip`，或点击仓库 **Code → Download ZIP**。
 2. 解压后，把整个 `rssok` 文件夹上传到 Typecho 的 `usr/plugins/` 目录。
 3. 确认目录结构是 `usr/plugins/rssok/Plugin.php`，不要多套一层 `rssok/rssok/`。
 4. 给缓存目录写权限（Linux 示例，用户名按主机实际情况替换）：
@@ -100,6 +101,20 @@ https://你的域名/index.php?rssok
 ```
 
 可以把地址加到主题导航菜单，或作为独立页面入口。
+
+最新文章页：
+
+```text
+https://你的域名/rssok/latest
+```
+
+如果是从 1.2.3 直接覆盖升级、没有重新启用插件，新路由可能还没写入 Typecho 路由表；此时插件的“最新文章”导航会自动回退到：
+
+```text
+https://你的域名/index.php?action=rssok&do=latest
+```
+
+需要简洁地址时，在后台停用再启用一次插件即可注册 `/rssok/latest`。
 
 ## 效果
 
@@ -162,7 +177,7 @@ AJAX 接口按 IP 限流，默认 60 秒 120 次。正常阅读不会触发；�
 
 给 `cache/` 写权限即可。即使完全不可写，插件也会正常回源并渲染页面，只是不落盘、每次访问会慢一些。
 
-**从 1.2.1 升级**
+**从 1.2.3 升级**
 
 覆盖文件后访问一次前台；若样式没更新，清浏览器缓存。静态资源带文件修改时间版本号，一般不需要手动改版本。
 
@@ -184,6 +199,7 @@ rssok/
 ├── Feed.php                # Feed 抓取、SSRF 校验、解析、文件缓存
 ├── views/
 │   ├── home.php            # 聚合页模板
+│   ├── articles.php        # 最新文章页模板
 │   └── card.php            # 单张卡片模板
 ├── assets/
 │   ├── style.css           # 前台样式
@@ -199,7 +215,8 @@ rssok/
 
 ## 开发说明
 
-- 启用时注册 `/rssok` 路由与 `action=rssok` 兜底，并在 `index.php` 的 `begin` 钩子拦截 `?rssok`。
+- 启用时注册 `/rssok`、`/rssok/latest` 路由与 `action=rssok` 兜底，并在 `index.php` 的 `begin` 钩子拦截 `?rssok`。
+- 最新文章页同样只使用公开收藏夹 Feed 的数据；不会请求源站文章归档，也不会抓取收藏夹之外的内容。
 - 数据全部来自远程 Feed，插件不建表、不写 Options 之外的数据；配置只有 `username` 一项。
 - 缓存与限流都是文件实现，不依赖 Redis / Memcached。
 - 修改前端后不需要改版本号：`assetVersion()` 会用文件修改时间自动刷新浏览器缓存。
@@ -214,6 +231,14 @@ php -l views/card.php
 ```
 
 ## 更新日志
+
+### 1.2.4
+
+- 新增“最新文章”页：按发布时间倒序、分类筛选、每页 10 篇、服务端分页。
+- 仅展示用户公开收藏夹 Feed 内的文章，不抓取源站全部归档。
+- 标题继续直达 RSSOK `go` 跳转页；“摘要”按钮单独进入站内摘要页。
+- 同一订阅源内标题与摘要完全相同的重复条目自动去重。
+- 顶部导航新增“最新文章”入口，移动端保留快捷入口。
 
 ### 1.2.3
 

@@ -14,6 +14,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  * @var string $assetBase   静态资源地址
  * @var string $platformHost RSSOK 平台域名（不含协议）
  * @var string $selfUrl     前台入口地址
+ * @var string $articlesUrl 最新文章页地址
  * @var string $ajaxUrl     AJAX 端点
  * @var string $pageTitle   页面标题
  * @var bool   $hasConfig   是否已填写用户名
@@ -75,9 +76,13 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
             <a class="topbar-nav-link is-current" href="<?= $e($selfUrl) ?>" aria-current="page">
                 <i aria-hidden="true"></i>RSSOK
             </a>
+            <a class="topbar-nav-link" href="<?= $e($articlesUrl) ?>">
+                <i aria-hidden="true"></i>最新文章
+            </a>
         </nav>
 
         <div class="topbar-tools">
+            <a class="topbar-mobile-link" href="<?= $e($articlesUrl) ?>">最新</a>
             <button type="button" class="theme-toggle" id="modeToggle"
                     title="切换日间 / 夜间模式" aria-label="切换主题">
                 <svg class="fi i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

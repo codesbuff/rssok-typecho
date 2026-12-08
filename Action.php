@@ -6,6 +6,7 @@ use Typecho\Common;
 use Widget\ActionInterface;
 use Widget\Base;
 use Widget\Notice;
+use Widget\Options;
 use Widget\User;
 
 if (!defined('__TYPECHO_ROOT_DIR__')) {
@@ -19,6 +20,9 @@ class Action extends Base implements ActionInterface
 {
     /** 每个分类初始展示的卡片数 */
     public const PER_PAGE = 6;
+
+    /** 最新文章页每页文章数 */
+    public const ARTICLES_PER_PAGE = 10;
 
     /** 单次 AJAX 最多返回的卡片数 */
     private const MAX_LIMIT = 20;
@@ -67,6 +71,11 @@ class Action extends Base implements ActionInterface
 
         if ($do === 'page') {
             $this->renderPage();
+            return;
+        }
+
+        if ($do === 'latest' || $do === 'articles') {
+            $this->renderArticles();
             return;
         }
 
@@ -842,6 +851,276 @@ class Action extends Base implements ActionInterface
     }
 
     /**
+     * 最新文章页地址：优先使用已注册的简洁路由，未注册时回退到查询地址
+     */
+    public static function articlesUrl(Options $options): string
+    {
+        $siteUrl = rtrim((string) $options->siteUrl, '/');
+        $hasRoute = isset($options->routingTable[Plugin::ROUTE_ARTICLES]);
+
+        if ((bool) $options->rewrite && $hasRoute) {
+            return $siteUrl . '/rssok/latest';
+        }
+
+        return Common::url('index.php?action=rssok&do=latest', $siteUrl);
+    }
+
+    /**
+     * 分类主题色（与前台最新文章页的分类圆点一致）
+     */
+    public static function categoryColor(string $name): string
+    {
+        $fixed = [
+            '生活' => '#16a34a',
+            '摄影' => '#2563eb',
+            '旅行' => '#0891b2',
+            '技术' => '#9333ea',
+        ];
+
+        if (isset($fixed[$name])) {
+            return $fixed[$name];
+        }
+
+        $palette = ['#16a34a', '#2563eb', '#0891b2', '#9333ea', '#f59e0b', '#ec4899'];
+
+        return $palette[abs(crc32($name)) % count($palette)];
+    }
+
+    /**
+     * 路由入口：输出最新文章页（支持分类筛选与服务端分页）
+     */
+    public function renderArticles()
+    {
+        // 机会式清理，和聚合首页共用同一套缓存目录
+        if (random_int(1, 100) === 1) {
+            Feed::gc();
+        }
+
+        $settings = Plugin::settings();
+        $username = trim((string) ($settings->username ?? ''));
+        $hasConfig = $username !== '';
+        $feedUrl = Plugin::buildFeedUrl($username);
+        $data = Feed::load($feedUrl);
+
+        $options = $this->options;
+        $siteUrl = rtrim((string) $options->siteUrl, '/');
+        $siteName = trim((string) $options->title) !== '' ? trim((string) $options->title) : 'RSS聚合阅读器';
+        $pluginDir = basename(dirname(__FILE__));
+        $pluginBase = Common::url('usr/plugins/' . $pluginDir, $siteUrl);
+        $assetBase = $pluginBase . '/assets';
+
+        $homeUrl = $siteUrl . '/';
+        $selfUrl = (bool) $options->rewrite
+            ? $siteUrl . '/rssok'
+            : Common::url('index.php?action=rssok', $siteUrl);
+        $articlesUrl = self::articlesUrl($options);
+
+        $categories = $data['categories'];
+        $meta = $data['meta'];
+        $articles = self::flattenArticles($categories);
+        $categoryCounts = self::articleCounts($articles, $categories);
+        $sourceCount = 0;
+
+        foreach ($categories as $categoryData) {
+            $sourceCount += isset($categoryData['feeds']) && is_array($categoryData['feeds'])
+                ? count($categoryData['feeds'])
+                : 0;
+        }
+
+        $category = $this->param('cat');
+        $categoryLength = function_exists('mb_strlen') ? mb_strlen($category, 'UTF-8') : strlen($category);
+
+        if ($categoryLength > 64 || ($category !== '' && !isset($categoryCounts[$category]))) {
+            $category = '';
+        }
+
+        if ($category !== '') {
+            $articles = array_values(array_filter(
+                $articles,
+                static fn(array $article): bool => (string) ($article['_source']['category'] ?? '') === $category
+            ));
+        }
+
+        $total = count($articles);
+        $totalPages = max(1, (int) ceil($total / self::ARTICLES_PER_PAGE));
+        $page = max(1, min($totalPages, $this->intParam('page', 1)));
+        $offset = ($page - 1) * self::ARTICLES_PER_PAGE;
+        $pageArticles = array_slice($articles, $offset, self::ARTICLES_PER_PAGE);
+        $pagination = self::buildPagination($page, $totalPages);
+        $rangeStart = $total > 0 ? $offset + 1 : 0;
+        $rangeEnd = min($offset + self::ARTICLES_PER_PAGE, $total);
+
+        $pageTitle = '最新文章 · ' . $siteName;
+        $pageDescription = '按发布时间倒序浏览收藏订阅源的最新文章，支持分类筛选与分页。';
+
+        // 首屏文章封面不需要额外抓取，直接使用 Feed 中的封面 / 站点截图
+        $styleVer = self::assetVersion('assets/style.css');
+        $scriptVer = self::assetVersion('assets/rssok.js');
+
+        $this->response->setContentType('text/html');
+        $this->response->setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        $this->response->setHeader('X-Content-Type-Options', 'nosniff');
+        $this->response->setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        include dirname(__FILE__) . '/views/articles.php';
+    }
+
+    /**
+     * 把按订阅源分组的数据拍平成文章列表，并保留来源信息
+     *
+     * @param array $categories Feed 分类数据
+     * @return array<int,array>
+     */
+    private static function flattenArticles(array $categories): array
+    {
+        $articles = [];
+        $seen = [];
+
+        foreach ($categories as $categoryName => $category) {
+            $feeds = isset($category['feeds']) && is_array($category['feeds']) ? $category['feeds'] : [];
+
+            foreach ($feeds as $feed) {
+                if (!is_array($feed)) {
+                    continue;
+                }
+
+                $feedCategory = (string) ($feed['category'] ?? $categoryName);
+                $source = [
+                    'id' => (string) ($feed['id'] ?? ''),
+                    'name' => (string) ($feed['name'] ?? ''),
+                    'icon' => (string) ($feed['icon'] ?? ''),
+                    'screenshot' => (string) ($feed['screenshot'] ?? ''),
+                    'history' => (string) ($feed['history'] ?? ''),
+                    'category' => $feedCategory,
+                    'color' => self::categoryColor($feedCategory),
+                ];
+
+                foreach (($feed['articles'] ?? []) as $article) {
+                    if (!is_array($article)) {
+                        continue;
+                    }
+
+                    // 同一订阅源偶尔会出现标题与摘要完全相同的重复条目，只保留最新一条
+                    $dedupeKey = md5(
+                        $source['id']
+                        . '|' . (string) ($article['title'] ?? '')
+                        . '|' . (string) ($article['description'] ?? '')
+                    );
+
+                    if (isset($seen[$dedupeKey])) {
+                        continue;
+                    }
+
+                    $seen[$dedupeKey] = true;
+                    $article['_source'] = $source;
+                    $articles[] = $article;
+                }
+            }
+        }
+
+        usort($articles, static function (array $a, array $b): int {
+            $timeA = (int) ($a['timestamp'] ?? 0);
+            $timeB = (int) ($b['timestamp'] ?? 0);
+
+            if ($timeA === 0 && !empty($a['time'])) {
+                $timeA = (int) (strtotime((string) $a['time']) ?: 0);
+            }
+            if ($timeB === 0 && !empty($b['time'])) {
+                $timeB = (int) (strtotime((string) $b['time']) ?: 0);
+            }
+
+            if ($timeA === $timeB) {
+                return strcmp((string) ($a['title'] ?? ''), (string) ($b['title'] ?? ''));
+            }
+
+            return $timeB <=> $timeA;
+        });
+
+        return $articles;
+    }
+
+    /**
+     * 统计每个分类的文章总数（用于筛选标签上的数字）
+     *
+     * @param array $articles   已拍平并去重的文章列表
+     * @param array $categories Feed 分类数据（用于保持筛选标签的固定顺序）
+     * @return array<string,int>
+     */
+    private static function articleCounts(array $articles, array $categories): array
+    {
+        $counts = [];
+
+        foreach ($categories as $categoryName => $category) {
+            $counts[(string) $categoryName] = 0;
+        }
+
+        foreach ($articles as $article) {
+            $categoryName = (string) ($article['_source']['category'] ?? '');
+
+            if ($categoryName === '') {
+                continue;
+            }
+
+            $counts[$categoryName] = (int) ($counts[$categoryName] ?? 0) + 1;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * 生成分页条目（当前页左右各 2 页，首尾页常驻）
+     *
+     * @return array<int,array{type:string,page?:int,current?:bool,disabled?:bool}>
+     */
+    private static function buildPagination(int $current, int $totalPages): array
+    {
+        if ($totalPages <= 1) {
+            return [];
+        }
+
+        $items = [[
+            'type' => 'prev',
+            'page' => max(1, $current - 1),
+            'disabled' => $current <= 1,
+        ]];
+
+        $start = max(1, $current - 2);
+        $end = min($totalPages, $current + 2);
+
+        if ($start > 1) {
+            $items[] = ['type' => 'page', 'page' => 1];
+
+            if ($start > 2) {
+                $items[] = ['type' => 'gap'];
+            }
+        }
+
+        for ($page = $start; $page <= $end; $page++) {
+            $items[] = [
+                'type' => 'page',
+                'page' => $page,
+                'current' => $page === $current,
+            ];
+        }
+
+        if ($end < $totalPages) {
+            if ($end < $totalPages - 1) {
+                $items[] = ['type' => 'gap'];
+            }
+
+            $items[] = ['type' => 'page', 'page' => $totalPages];
+        }
+
+        $items[] = [
+            'type' => 'next',
+            'page' => min($totalPages, $current + 1),
+            'disabled' => $current >= $totalPages,
+        ];
+
+        return $items;
+    }
+
+    /**
      * 路由入口：输出聚合阅读页面
      */
     public function render()
@@ -870,6 +1149,7 @@ class Action extends Base implements ActionInterface
             ? $siteUrl . '/rssok'
             : Common::url('index.php?action=rssok', $siteUrl);
         $ajaxUrl = Common::url('index.php?action=rssok&do=page', $siteUrl);
+        $articlesUrl = self::articlesUrl($options);
 
         $meta = $data['meta'];
         $categories = $data['categories'];

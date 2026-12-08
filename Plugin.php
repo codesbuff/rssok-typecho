@@ -20,7 +20,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  *
  * @package RSS聚合阅读器
  * @author 飞鱼
- * @version 1.2.3
+ * @version 1.2.4
  * @license GPL-2.0-or-later
  * @since 1.3.0
  * @link https://rss.xxmd.com
@@ -28,10 +28,13 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
 class Plugin implements PluginInterface
 {
     /** 插件版本（静态资源兜底版本号同步使用） */
-    public const VERSION = '1.2.3';
+    public const VERSION = '1.2.4';
 
     /** 路由名（与插件目录名一致） */
     public const ROUTE_NAME = 'rssok';
+
+    /** 最新文章页路由名 */
+    public const ROUTE_ARTICLES = 'rssok-latest';
 
     /** RSSOK！平台站点地址 */
     public const SITE_URL = 'https://rss.xxmd.com';
@@ -53,6 +56,7 @@ class Plugin implements PluginInterface
 
         // 简洁路由（伪静态开启时使用）
         Helper::addRoute(self::ROUTE_NAME, '/rssok', Action::class, 'render', 'index');
+        Helper::addRoute(self::ROUTE_ARTICLES, '/rssok/latest', Action::class, 'renderArticles', self::ROUTE_NAME);
         // 查询兜底（伪静态关闭时通过 index.php?action=rssok 访问）
         Helper::addAction(self::ROUTE_NAME, Action::class);
         // 兼容裸查询参数 index.php?rssok 的早期拦截
@@ -67,6 +71,7 @@ class Plugin implements PluginInterface
     public static function deactivate()
     {
         Helper::removeRoute(self::ROUTE_NAME);
+        Helper::removeRoute(self::ROUTE_ARTICLES);
         Helper::removeAction(self::ROUTE_NAME);
     }
 
