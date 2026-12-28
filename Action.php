@@ -42,7 +42,7 @@ class Action extends Base implements ActionInterface
     /** 图标主色失败重试间隔：7 天 */
     private const COLOR_FAIL_TTL = 604800;
 
-    /** 单次请求最多新算几个图标主色（图标下载约 200-400ms，首屏批量并发处理） */
+    /** 单次请求最多新算几个图标主色（并发预热上限，避免集中请求图标源） */
     private const COLOR_BUDGET = 24;
 
     /** 单张图标最大字节数 */
@@ -53,9 +53,6 @@ class Action extends Base implements ActionInterface
 
     /** 首屏主色并发预热的整体时间上限（秒） */
     private const PRIME_TIMEOUT = 5.0;
-
-    /** 本次请求剩余的主色计算额度 */
-    private static ?int $colorBudget = null;
 
     /**
      * 前台入口分发
@@ -161,6 +158,15 @@ class Action extends Base implements ActionInterface
         $feeds = $data['categories'][$cat]['feeds'];
         $total = count($feeds);
         $slice = array_slice($feeds, $offset, $limit);
+
+        // AJAX 分页同样先并发预热本批卡片图标主色，避免渲染循环里逐张串行抓取
+        $iconUrls = [];
+        foreach ($slice as $feed) {
+            if (!empty($feed['icon'])) {
+                $iconUrls[] = (string) $feed['icon'];
+            }
+        }
+        self::primeIconColors($iconUrls);
 
         $html = '';
         foreach ($slice as $feed) {
@@ -276,15 +282,16 @@ class Action extends Base implements ActionInterface
     }
 
     /**
-     * 卡片主题色：优先取订阅源图标主色，取不到回落配色板
+     * 卡片主题色：仅读取已缓存的图标主色，未命中回落配色板
+     * 图标下载统一由 primeIconColors() 并发预热，不在卡片渲染循环里同步抓取
      */
     public static function cardColor(string $id, string $icon = ''): string
     {
         if ($icon !== '') {
             $icon = self::safeUrl($icon);
             if ($icon !== '') {
-                $color = self::iconColor($icon);
-                if ($color !== '') {
+                $color = self::readIconColor(self::iconColorFile($icon));
+                if ($color !== null && $color !== '') {
                     return $color;
                 }
             }
@@ -405,7 +412,10 @@ class Action extends Base implements ActionInterface
                 $status = curl_multi_exec($mh, $running);
 
                 if ($running > 0) {
-                    curl_multi_select($mh, 0.2);
+                    $selected = curl_multi_select($mh, 0.2);
+                    if ($selected === -1) {
+                        usleep(100000);
+                    }
                 }
             } while ($running > 0 && microtime(true) < $deadline && $status === CURLM_OK);
 
@@ -425,11 +435,16 @@ class Action extends Base implements ActionInterface
                 }
 
                 curl_multi_remove_handle($mh, $ch);
-                curl_close($ch);
+                // PHP 8 起 CurlHandle 自动释放，8.5 起 curl_close() 已弃用
+                if (PHP_VERSION_ID < 80000) {
+                    curl_close($ch);
+                }
             }
         }
 
-        curl_multi_close($mh);
+        if (PHP_VERSION_ID < 80000) {
+            curl_multi_close($mh);
+        }
     }
 
     /**
@@ -472,38 +487,6 @@ class Action extends Base implements ActionInterface
     }
 
     /**
-     * 读取 / 计算图标主色（结果落盘，避免反复请求）
-     */
-    private static function iconColor(string $url): string
-    {
-        $file = self::iconColorFile($url);
-        $cached = self::readIconColor($file);
-
-        if ($cached !== null) {
-            return $cached;
-        }
-
-        if (self::$colorBudget === null) {
-            self::$colorBudget = self::COLOR_BUDGET;
-        }
-
-        if (self::$colorBudget <= 0) {
-            return '';
-        }
-
-        --self::$colorBudget;
-
-        $color = self::extractIconColor($url);
-
-        // 网络失败（null）不写缓存，下次请求重试；明确的坏图 / 4xx 才记失败
-        if ($color !== null) {
-            self::writeIconColor($file, $url, $color);
-        }
-
-        return $color ?? '';
-    }
-
-    /**
      * 写入图标主色缓存（临时文件 + rename，避免并发读到半截）
      */
     private static function writeIconColor(string $file, string $url, string $color)
@@ -524,7 +507,7 @@ class Action extends Base implements ActionInterface
     }
 
     /**
-     * 下载单张图标并计算主色
+     * 下载单张图标并计算主色（仅在没有 curl_multi 时由 primeIconColors 回退调用）
      *
      * @return string|null 网络失败返回 null（不写缓存），图片无效返回 ''
      */
@@ -562,7 +545,10 @@ class Action extends Base implements ActionInterface
         $height = imagesy($image);
 
         if ($width < 2 || $height < 2) {
-            imagedestroy($image);
+            // PHP 8 起 GD 图像对象自动释放，8.5 起 imagedestroy() 已弃用
+            if (PHP_VERSION_ID < 80000) {
+                imagedestroy($image);
+            }
             return '';
         }
 
@@ -612,7 +598,9 @@ class Action extends Base implements ActionInterface
             }
         }
 
-        imagedestroy($image);
+        if (PHP_VERSION_ID < 80000) {
+            imagedestroy($image);
+        }
 
         if ($weightSum < 1 || $grayCount < 1) {
             return '';
