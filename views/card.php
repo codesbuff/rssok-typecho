@@ -47,7 +47,7 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
         </div>
         <?php if ($feedHistory !== ''): ?>
         <div class="feed-head-right">
-            <a class="more-link" href="<?= $e($feedHistory) ?>" target="_blank" rel="noopener noreferrer" title="查看历史文章">
+            <a class="more-link" href="<?= $e($feedHistory) ?>" target="_blank" rel="noopener noreferrer" title="查看历史文章" aria-label="查看 <?= $e($feedName) ?> 的历史文章">
                 <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <rect x="3" y="4.5" width="18" height="17" rx="2"/>
                     <path d="M8 2v5"/><path d="M16 2v5"/><path d="M3 10h18"/>
@@ -67,7 +67,7 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
         }
         ?>
         <li class="article-item">
-            <span class="a-index"><?= (int) $ai + 1 ?></span>
+            <span class="a-index" aria-hidden="true"><?= (int) $ai + 1 ?></span>
             <?php if ($articleLink !== ''): ?>
             <a href="<?= $e($articleLink) ?>" target="_blank" rel="noopener noreferrer nofollow"
                title="<?= $e($article['title'] ?? '') ?>">

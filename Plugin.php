@@ -20,7 +20,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  *
  * @package RSS聚合阅读器
  * @author 飞鱼
- * @version 1.2.5
+ * @version 1.2.6
  * @license GPL-2.0-or-later
  * @since 1.3.0
  * @link https://rss.xxmd.com
@@ -28,7 +28,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
 class Plugin implements PluginInterface
 {
     /** 插件版本（静态资源兜底版本号同步使用） */
-    public const VERSION = '1.2.5';
+    public const VERSION = '1.2.6';
 
     /** 路由名（与插件目录名一致） */
     public const ROUTE_NAME = 'rssok';
@@ -109,31 +109,31 @@ class Plugin implements PluginInterface
             $options->siteUrl
         );
 
-        $linkStyle = 'color:var(--primary,#e03a30);';
+        $linkStyle = 'color:var(--primary-text,#c93027);';
         $esc = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
-        echo '<div class="rssok-setup-guide" style="margin:0 0 18px;padding:14px 16px;border:1px solid var(--line,#0f172a1a);border-radius:12px;background:var(--surface,#00000008);line-height:1.8;color:var(--text-dim,#1f1f21b3);font-size:14px;">';
+        echo '<div class="rssok-setup-guide" style="margin:0 0 18px;padding:14px 16px;border:1px solid var(--line,#0f172a1a);border-radius:12px;background:var(--surface,#00000008);line-height:1.8;color:var(--text-dim,#5c5c5e);font-size:14px;">';
         echo '<p style="margin:0 0 8px;">只需填写您在 RSSOK！平台的<b>用户名</b>（注意是用户名不是昵称），'
-            . '可在<a href="' . $esc(self::SITE_URL . '/user') . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">个人中心</a>查看用户名。</p>';
-        echo '<p style="margin:0 0 8px;color:var(--text-faint,#1f1f2180);font-size:13px;">'
-            . '<a href="' . $esc(self::GITHUB_URL) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">GitHub</a>丨'
+            . '可在<a href="' . $esc(self::SITE_URL . '/user') . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">个人中心</a>查看用户名。</p>';
+        echo '<p style="margin:0 0 8px;color:var(--text-faint,#5c5c5e);font-size:13px;">'
+            . '<a href="' . $esc(self::GITHUB_URL) . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">GitHub</a>丨'
             . '记得公开'
-            . '<a href="' . $esc(self::SITE_URL . '/favorites') . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">收藏夹</a>丨'
-            . '<a href="' . $esc(self::GITHUB_URL) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">查看详细教程</a>丨'
-            . '<a href="' . $esc(self::SITE_URL . '/user?tab=profile') . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">设置用户名</a>丨'
-            . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">查看前台</a></p>';
+            . '<a href="' . $esc(self::SITE_URL . '/favorites') . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">收藏夹</a>丨'
+            . '<a href="' . $esc(self::GITHUB_URL) . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">查看详细教程</a>丨'
+            . '<a href="' . $esc(self::SITE_URL . '/user?tab=profile') . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">设置用户名</a>丨'
+            . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">查看前台</a></p>';
 
         // 伪静态状态与访问地址提示
         if ($rewrite) {
             echo '<p style="margin:0 0 8px;font-size:13px;color:#16803c;">伪静态已开启，前台可直接访问：'
-                . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">' . $esc($previewUrl) . '</a></p>';
+                . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">' . $esc($previewUrl) . '</a></p>';
         } else {
             echo '<p style="margin:0 0 8px;font-size:13px;color:#b45309;">伪静态未开启，简洁地址 /rssok 不可用，请使用兜底地址：'
-                . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer" style="' . $linkStyle . '">' . $esc($previewUrl) . '</a>（也支持 index.php?rssok）</p>';
+                . '<a href="' . $esc($previewUrl) . '" target="_blank" rel="noopener noreferrer nofollow" style="' . $linkStyle . '">' . $esc($previewUrl) . '</a>（也支持 index.php?rssok）</p>';
         }
 
         // 缓存说明与手动清理
-        echo '<p style="margin:0;font-size:13px;color:var(--text-faint,#1f1f2180);">内容默认缓存 6 小时，避免每次访问都请求源站；如需立即更新，可'
+        echo '<p style="margin:0;font-size:13px;color:var(--text-faint,#5c5c5e);">内容默认缓存 6 小时，避免每次访问都请求源站；如需立即更新，可'
             . '<a href="' . $esc($clearUrl) . '" style="' . $linkStyle . '">清空缓存</a>（仅管理员且需有效令牌）。</p>';
         echo '</div>';
 

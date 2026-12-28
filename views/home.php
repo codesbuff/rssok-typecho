@@ -37,23 +37,24 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
     <link rel="icon" type="image/x-icon" href="<?= $e($siteUrl) ?>/favicon.ico">
     <link rel="stylesheet" href="<?= $e($assetBase) ?>/style.css?ver=<?= $e($styleVer) ?>">
     <script>
-        (function () {
+        (() => {
             try {
-                var saved = localStorage.getItem('site-mode');
+                const saved = localStorage.getItem('site-mode');
                 if (saved === 'light' || saved === 'dark') {
                     document.documentElement.dataset.mode = saved;
                 }
-            } catch (err) {}
+            } catch {}
         })();
     </script>
 </head>
 <body class="site">
+<a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
     <div class="topbar-inner">
-        <a class="brand" href="<?= $e($siteUrl) ?>/">
+        <a class="brand" href="<?= $e($siteUrl) ?>/"
             <span class="brand-ico-wrap">
                 <span class="brand-ico-fallback"><?= $e(\TypechoPlugin\rssok\Action::initial($siteName)) ?></span>
-                <img class="brand-ico" src="<?= $e($pluginBase) ?>/logo.png" alt="<?= $e($siteName) ?>"
+                <img class="brand-ico" src="<?= $e($pluginBase) ?>/logo.png" alt=""
                      width="40" height="40" decoding="async"
                      onerror="this.classList.add('is-error');">
             </span>
@@ -91,7 +92,7 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
                 </svg>
             </a>
             <button type="button" class="theme-toggle" id="modeToggle"
-                    title="切换日间 / 夜间模式" aria-label="切换主题">
+                    title="切换日间 / 夜间模式" aria-label="夜间模式" aria-pressed="false">
                 <svg class="fi i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="4"/>
                     <path d="M12 2v2"/><path d="M12 20v2"/>
@@ -121,7 +122,7 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
 </nav>
 <?php endif; ?>
 
-<main>
+<main id="main" tabindex="-1">
     <h1 class="sr-only">RSSOK！ · RSS 订阅与文章归档</h1>
 
     <?php if (empty($categories)): ?>
@@ -131,8 +132,8 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
                 <p><?= $e($meta['title'] !== '' ? $meta['title'] : '收藏夹暂未公开') ?></p>
                 <div class="sub"><?= $e($meta['reason'] !== '' ? $meta['reason'] : '该用户暂未公开收藏，无权访问。') ?></div>
             <?php elseif (!$hasConfig): ?>
-                <p>尚未配置用户名，请在后台「控制台 → 插件 → RSS聚合阅读器 → 设置」中填写 RSSOK！平台用户名。</p>
-                <div class="sub">用户名仅支持 <?= $e($platformHost) ?> 平台，填写字母或数字即可</div>
+                <p>本站尚未配置 RSS 源。</p>
+                <div class="sub">站点管理员填写 RSSOK！用户名后即可显示内容，仅支持 <?= $e($platformHost) ?> 平台</div>
             <?php else: ?>
                 <p>暂时没有读取到文章内容，请检查用户名是否正确，或稍后再试。</p>
                 <div class="sub">用户名不存在、收藏页未公开，或网络暂时不可用</div>
@@ -149,7 +150,7 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
         <section class="category" id="cat-<?= (int) $secI ?>" data-cat="<?= $e($catName) ?>">
             <h2 class="category-title">
                 <?= $e($catName) ?>
-                <span class="count"><?= (int) $total ?> 个网站</span>
+                <span class="count"><?= (int) $total ?> 个订阅源</span>
             </h2>
 
             <div class="feed-grid">
@@ -166,9 +167,10 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
                         data-offset="<?= (int) $perPage ?>"
                         data-limit="<?= (int) $perPage ?>"
                         data-total="<?= (int) $total ?>">
-                    <span class="lm-text">加载更多网站</span>
+                    <span class="lm-text">加载更多订阅源</span>
                     <span class="lm-spinner" style="display:none"></span>
                 </button>
+                <span class="lm-status sr-only" role="status" aria-live="polite"></span>
             </div>
             <?php endif; ?>
         </section>
