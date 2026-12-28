@@ -72,23 +72,24 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
     <link rel="icon" type="image/x-icon" href="<?= $e($siteUrl) ?>/favicon.ico">
     <link rel="stylesheet" href="<?= $e($assetBase) ?>/style.css?ver=<?= $e($styleVer) ?>">
     <script>
-        (function () {
+        (() => {
             try {
-                var saved = localStorage.getItem('site-mode');
+                const saved = localStorage.getItem('site-mode');
                 if (saved === 'light' || saved === 'dark') {
                     document.documentElement.dataset.mode = saved;
                 }
-            } catch (err) {}
+            } catch {}
         })();
     </script>
 </head>
 <body class="site">
+<a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
     <div class="topbar-inner">
         <a class="brand" href="<?= $e($homeUrl) ?>">
             <span class="brand-ico-wrap">
                 <span class="brand-ico-fallback"><?= $e(\TypechoPlugin\rssok\Action::initial($siteName)) ?></span>
-                <img class="brand-ico" src="<?= $e($pluginBase) ?>/logo.png" alt="<?= $e($siteName) ?>"
+                <img class="brand-ico" src="<?= $e($pluginBase) ?>/logo.png" alt=""
                      width="40" height="40" decoding="async"
                      onerror="this.classList.add('is-error');">
             </span>
@@ -120,7 +121,7 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
                 </svg>
             </a>
             <button type="button" class="theme-toggle" id="modeToggle"
-                    title="切换日间 / 夜间模式" aria-label="切换主题">
+                    title="切换日间 / 夜间模式" aria-label="夜间模式" aria-pressed="false">
                 <svg class="fi i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="4"/>
                     <path d="M12 2v2"/><path d="M12 20v2"/>
@@ -136,7 +137,7 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
     </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
     <div class="articles-page">
         <header class="articles-head">
             <h1 class="articles-title"><strong>最新</strong>文章</h1>
@@ -150,10 +151,10 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
 
         <?php if (!empty($categoryCounts)): ?>
         <nav class="articles-filters" aria-label="按分类筛选">
-            <a class="<?= $category === '' ? 'is-active' : '' ?>" href="<?= $e($categoryUrl('')) ?>">全部</a>
+            <a class="<?= $category === '' ? 'is-active' : '' ?>" href="<?= $e($categoryUrl('')) ?>"<?= $category === '' ? ' aria-current="true"' : '' ?>>全部</a>
             <?php foreach ($categoryCounts as $catName => $catCount): ?>
             <a class="<?= $category === (string) $catName ? 'is-active' : '' ?>"
-               href="<?= $e($categoryUrl((string) $catName)) ?>"
+               href="<?= $e($categoryUrl((string) $catName)) ?>"<?= $category === (string) $catName ? ' aria-current="true"' : '' ?>
                style="--topic-color: <?= $e(\TypechoPlugin\rssok\Action::categoryColor((string) $catName)) ?>">
                 <i class="topic-dot" aria-hidden="true"></i><?= $e($catName) ?>
                 <small><?= number_format((int) $catCount) ?></small>
@@ -170,8 +171,8 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
                 <p><?= $e($meta['title'] !== '' ? $meta['title'] : '收藏夹暂未公开') ?></p>
                 <div class="sub"><?= $e($meta['reason'] !== '' ? $meta['reason'] : '该用户暂未公开收藏，无权访问。') ?></div>
                 <?php elseif (empty($hasConfig)): ?>
-                <p>尚未配置用户名，请在后台「控制台 → 插件 → RSS聚合阅读器 → 设置」中填写 RSSOK！平台用户名。</p>
-                <div class="sub">填写后即可按发布时间浏览全部文章</div>
+                <p>本站尚未配置 RSS 源。</p>
+                <div class="sub">站点管理员填写 RSSOK！用户名后即可按发布时间浏览全部文章</div>
                 <?php else: ?>
                 <p>暂时没有读取到文章内容，请检查用户名是否正确，或稍后再试。</p>
                 <div class="sub">用户名不存在、收藏页未公开，或网络暂时不可用</div>
@@ -219,7 +220,7 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
 
                 <?php if ($articleUrl !== ''): ?>
                 <a class="article-shot" href="<?= $e($articleUrl) ?>" target="_blank"
-                   rel="noopener noreferrer nofollow" aria-label="<?= $e($articleTitle) ?>"
+                   rel="noopener noreferrer nofollow" aria-hidden="true"
                    tabindex="-1">
                 <?php else: ?>
                 <span class="article-shot">
@@ -257,7 +258,7 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
                         <?php if ($showSummary): ?>
                         <div class="article-ops">
                             <a class="article-summary-link" href="<?= $e($summaryUrl) ?>" target="_blank"
-                               rel="noopener noreferrer" title="在站内查看摘要">摘要</a>
+                               rel="noopener noreferrer nofollow" title="在站内查看摘要">摘要</a>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -286,7 +287,7 @@ $keywords = '最新文章,RSS,文章归档,分类筛选';
         </div>
 
         <?php if (!empty($pagination)): ?>
-        <nav class="pagination-wrap" role="navigation" aria-label="分页导航">
+        <nav class="pagination-wrap" aria-label="分页导航">
             <?php foreach ($pagination as $item): ?>
                 <?php if (($item['type'] ?? '') === 'gap'): ?>
                 <span class="pg-gap" aria-hidden="true">…</span>
