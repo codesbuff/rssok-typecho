@@ -71,7 +71,7 @@ $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
         </a>
 
         <nav class="topbar-nav" aria-label="主导航">
-            <a class="topbar-nav-link" href="<?= $e($siteUrl) ?>/">
+            <a class="topbar-nav-link" href="<?= $e($siteUrl) ?>">
                 <i aria-hidden="true"></i>首页
             </a>
             <a class="topbar-nav-link is-current" href="<?= $e($selfUrl) ?>" aria-current="page">
