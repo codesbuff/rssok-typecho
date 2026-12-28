@@ -205,7 +205,7 @@ final class Feed
             }
         }
 
-        return self::httpFallback($url, $timeout);
+        return self::httpFallback($url, $timeout, $accept);
     }
 
     /**
@@ -339,16 +339,18 @@ final class Feed
         return self::fetch($url, 10);
     }
 
-    private static function httpFallback(string $url, int $timeout = 10): ?string
+    private static function httpFallback(string $url, int $timeout = 10, string $accept = 'application/rss+xml, application/xml, text/xml, */*'): ?string
     {
         $current = $url;
+        $accept = str_replace(["\r", "\n"], '', $accept);
 
         // 手动跟随重定向，且每一跳都重新做 SSRF 校验：防止公网地址 302 到 127.0.0.1 / 169.254.169.254
         for ($hop = 0; $hop < 3; $hop++) {
             $context = stream_context_create([
                 'http' => [
                     'timeout' => $timeout,
-                    'header' => 'User-Agent: ' . self::userAgent() . "\r\n",
+                    'header' => 'User-Agent: ' . self::userAgent() . "\r\n"
+                        . 'Accept: ' . $accept . "\r\n",
                     'follow_location' => 0,
                     'ignore_errors' => true,
                 ],
@@ -364,9 +366,10 @@ final class Feed
                 return null;
             }
 
-            $headers = isset($http_response_header) && is_array($http_response_header)
-                ? $http_response_header
-                : [];
+            // PHP 8.4+ 提供 http_get_last_response_headers()；旧版本回退本地预定义变量（8.5 起其已弃用）
+            $headers = function_exists('http_get_last_response_headers')
+                ? (http_get_last_response_headers() ?? [])
+                : (isset($http_response_header) && is_array($http_response_header) ? $http_response_header : []);
 
             $status = 0;
             $location = '';
@@ -644,6 +647,7 @@ final class Feed
 
     /**
      * 清空 Feed 缓存、图标主色缓存与临时文件，返回删除文件数
+     * 不删除 *.lock：避免与正在刷新 Feed 的进程互斥失效（锁文件本身为空文件）
      */
     public static function clearCache(): int
     {
@@ -653,7 +657,6 @@ final class Feed
             glob($dir . '/feed-*.json') ?: [],
             glob($dir . '/icon-color-*.json') ?: [],
             glob($dir . '/rate-*.json') ?: [],
-            glob($dir . '/*.lock') ?: [],
             glob($dir . '/*.tmp') ?: []
         );
 
